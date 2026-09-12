@@ -39,34 +39,46 @@ Takip edilen kaynaklar:
    gonderilir. `seen.json` dosyasi zaten gorulmus duyurularin listesini
    tutar; silinirse bir sonraki calismada tekrar "ilk calisma" moduna doner.
 
-## Otomatik / periyodik calisma (macOS launchd)
+## Otomatik / periyodik calisma (GitHub Actions)
 
-`~/Library/LaunchAgents/com.aliyilmaz.medipolduyurubot.plist` dosyasi
-hazirlandi; her 30 dakikada bir botu otomatik calistirir. Aktif etmek icin:
+Bot, bilgisayar kapaliyken de calismasi icin GitHub Actions uzerinde
+zamanlanmis olarak calisiyor: https://github.com/babatutmz/medipol-duyuru-bot
+
+- `.github/workflows/duyuru-bot.yml` her 30 dakikada bir (`*/30 * * * *`)
+  GitHub'in kendi sunucularinda botu calistirir.
+- Telegram token/chat_id, repodaki **Settings → Secrets and variables →
+  Actions** altinda `TELEGRAM_BOT_TOKEN` ve `TELEGRAM_CHAT_ID` secret'lari
+  olarak saklanir (repoya duz metin olarak yazilmaz).
+- Her calisma sonunda gorulen duyurularin listesi (`seen.json`) otomatik
+  olarak repoya commit'lenir, boylece durum calismalar arasinda korunur.
+- Calisma gecmisini ve loglarini repo sayfasindaki **Actions** sekmesinden
+  izleyebilirsin. Manuel tetiklemek icin Actions → Medipol Duyuru Botu →
+  "Run workflow" ya da:
+  ```bash
+  gh workflow run duyuru-bot.yml
+  ```
+
+### Kontrol araligini degistirme
+
+`.github/workflows/duyuru-bot.yml` icindeki `cron: "*/30 * * * *"` satirini
+degistirip (ornegin her 15 dakika icin `*/15 * * * *`) commit + push et;
+degisiklik bir sonraki calismada devreye girer.
+
+Not: GitHub Actions cron zamanlamalari "en erken bu zamanda" calisir, yogun
+saatlerde birkac dakika gecikme olabilir — kritik olmayan bildirimler icin
+sorun degildir.
+
+### Yerel/manuel calistirma (istege bagli)
+
+Bilgisayarinda test etmek istersen `config.json` dosyasini olusturup
+(`cp config.example.json config.json`, sonra token/chat_id gir) su komutu
+calistirabilirsin:
 
 ```bash
-launchctl load ~/Library/LaunchAgents/com.aliyilmaz.medipolduyurubot.plist
+python3 medipol_bot.py
 ```
 
-Durdurmak icin:
-
-```bash
-launchctl unload ~/Library/LaunchAgents/com.aliyilmaz.medipolduyurubot.plist
-```
-
-Loglar:
-- `bot.log` — botun kendi log kaydi (basari/hata detaylari)
-- `launchd.out.log` / `launchd.err.log` — launchd ciktisi
-
-## Kontrol araligini degistirme
-
-`com.aliyilmaz.medipolduyurubot.plist` icindeki `StartInterval` degeri
-saniye cinsindendir (1800 = 30 dakika). Degistirdikten sonra:
-
-```bash
-launchctl unload ~/Library/LaunchAgents/com.aliyilmaz.medipolduyurubot.plist
-launchctl load ~/Library/LaunchAgents/com.aliyilmaz.medipolduyurubot.plist
-```
+`config.json` `.gitignore` icinde oldugu icin GitHub'a hic gonderilmez.
 
 ## Yeni bir fakulte/kaynak eklemek
 
