@@ -2,7 +2,7 @@ name: Medipol Duyuru Botu
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "17 3 * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -40,6 +40,9 @@ jobs:
           if ! git diff --quiet -- seen.json; then
             git add seen.json
             git commit -m "Duyuru durumunu guncelle"
-            git pull --rebase origin main
-            git push
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push && break
+              git rebase --abort 2>/dev/null || true
+              sleep 5
+            done
           fi

@@ -171,8 +171,12 @@ def main():
             else:
                 log.info("%s icin yeni duyuru yok.", source["name"])
 
-        state[key] = list({it["id"] for it in items} | seen_ids)
-        state_changed = True
+        merged_ids = {it["id"] for it in items} | seen_ids
+        if merged_ids != seen_ids:
+            state[key] = sorted(merged_ids)
+            state_changed = True
+        else:
+            state[key] = sorted(seen_ids)
 
     if state_changed:
         save_state(state)
