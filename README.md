@@ -1,97 +1,53 @@
-# Medipol Duyuru Botu
+# Medipol Announcement Bot
 
-A Python bot that checks two Istanbul Medipol University announcement pages
-and sends new posts to Telegram. It runs once a day on GitHub Actions, so no
-computer has to stay on. Built with the help of AI tools.
+**English** · [Türkçe](README.tr.md)
+
+A Python bot that checks two Istanbul Medipol University announcement pages and sends new posts to Telegram.
+
+## The problem
+
+Checking the university's announcement pages by hand takes time, and it is easy to miss something. This bot checks them for me and sends a message only when there is a new announcement.
+
+## How it works
+
+1. GitHub Actions runs the bot once a day at 03:17 UTC (06:17 in Türkiye), so no computer has to stay on.
+2. The bot reads the announcement pages and compares them with `seen.json`, the list of announcements it has already seen.
+3. New announcements are sent to Telegram, and `seen.json` is updated in the repository.
+
+Pages it checks:
+
+- [General announcements](https://www.medipol.edu.tr/duyurular)
+- [Faculty of Business and Management Sciences](https://www.medipol.edu.tr/akademik/fakulteler/isletme-ve-yonetim-bilimleri-fakultesi/isletme-ve-yonetim-bilimleri-fakultesi)
 
 **Tech:** Python, Requests, BeautifulSoup, Telegram Bot API, GitHub Actions
 
----
+Built with the help of AI tools.
 
-Istanbul Medipol Universitesi genel duyurular sayfasini ve Isletme ve Yonetim
-Bilimleri Fakultesi duyurular sayfasini gunde bir kez kontrol edip yeni bir
-duyuru cikinca Telegram'a mesaj gonderir.
+## Setup
 
-Takip edilen kaynaklar:
-- https://www.medipol.edu.tr/duyurular
-- https://www.medipol.edu.tr/akademik/fakulteler/isletme-ve-yonetim-bilimleri-fakultesi/isletme-ve-yonetim-bilimleri-fakultesi
-
-## Kurulum
-
-1. Bagimliliklari kur:
+1. Install the packages:
    ```bash
    pip3 install -r requirements.txt
    ```
-
-2. Telegram botu olustur:
-   - Telegram'da **@BotFather**'a git, `/newbot` yaz, adini ver.
-   - Sana bir **token** verecek (ornek: `123456789:AAExxxxxxx`). Bunu not al.
-   - Botunla bir sohbet baslat (botun kullanici adina tikla, "Baslat" / `/start` gonder).
-   - Chat ID'ni ogrenmek icin tarayicida su adrese git (BOT_TOKEN'i kendi tokenin ile degistir):
-     `https://api.telegram.org/bot<BOT_TOKEN>/getUpdates`
-     Donen JSON icinde `"chat":{"id": ...}` alanindaki sayi senin chat_id'in.
-
-3. `config.example.json` dosyasini `config.json` olarak kopyala ve kendi
-   token / chat_id degerlerini gir:
+2. Create a bot with **@BotFather** on Telegram (`/newbot`) and note the token. Send `/start` to your bot.
+3. Open `https://api.telegram.org/bot<BOT_TOKEN>/getUpdates` with your own token. The number in `"chat":{"id": ...}` is your chat ID.
+4. Copy the example file and enter your token and chat ID:
    ```bash
    cp config.example.json config.json
    ```
-
-4. Ilk calistirma (mevcut duyurulari referans olarak kaydeder, bildirim
-   GONDERMEZ — sadece baslangic durumunu olusturur):
+5. Run the bot:
    ```bash
    python3 medipol_bot.py
    ```
 
-5. Sonraki calistirmalarda sadece yeni duyurular icin Telegram bildirimi
-   gonderilir. `seen.json` dosyasi zaten gorulmus duyurularin listesini
-   tutar; silinirse bir sonraki calismada tekrar "ilk calisma" moduna doner.
+If `seen.json` does not exist, the first run only saves the current announcements and sends no message.
 
-## Otomatik calisma (GitHub Actions)
+## Run it on GitHub Actions
 
-Bot, bilgisayar kapaliyken de calismasi icin GitHub Actions uzerinde
-zamanlanmis olarak calisiyor: https://github.com/babatutmz/medipol-duyuru-bot
+Add your values as `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` under **Settings → Secrets and variables → Actions**. Never write them in the code. `config.json` is in `.gitignore`, so it is not sent to GitHub.
 
-- `.github/workflows/duyuru-bot.yml` gunde bir kez, 03:17 UTC'de
-  (Turkiye saatiyle 06:17, `17 3 * * *`)
-  GitHub'in kendi sunucularinda botu calistirir.
-- Telegram token/chat_id, repodaki **Settings → Secrets and variables →
-  Actions** altinda `TELEGRAM_BOT_TOKEN` ve `TELEGRAM_CHAT_ID` secret'lari
-  olarak saklanir (repoya duz metin olarak yazilmaz).
-- Her calisma sonunda gorulen duyurularin listesi (`seen.json`) otomatik
-  olarak repoya commit'lenir, boylece durum calismalar arasinda korunur.
-- Calisma gecmisini ve loglarini repo sayfasindaki **Actions** sekmesinden
-  izleyebilirsin. Manuel tetiklemek icin Actions → Medipol Duyuru Botu →
-  "Run workflow" ya da:
-  ```bash
-  gh workflow run duyuru-bot.yml
-  ```
+To change how often it runs, edit the `cron: "17 3 * * *"` line in `.github/workflows/duyuru-bot.yml`. GitHub may start scheduled runs a little late.
 
-### Kontrol araligini degistirme
+## Add another page
 
-`.github/workflows/duyuru-bot.yml` icindeki `cron: "17 3 * * *"` satirini
-degistirip (ornegin 6 saatte bir icin `17 */6 * * *`) commit + push et;
-degisiklik bir sonraki calismada devreye girer.
-
-Not: GitHub Actions cron zamanlamalari "en erken bu zamanda" calisir, yogun
-saatlerde birkac dakika gecikme olabilir — kritik olmayan bildirimler icin
-sorun degildir.
-
-### Yerel/manuel calistirma (istege bagli)
-
-Bilgisayarinda test etmek istersen `config.json` dosyasini olusturup
-(`cp config.example.json config.json`, sonra token/chat_id gir) su komutu
-calistirabilirsin:
-
-```bash
-python3 medipol_bot.py
-```
-
-`config.json` `.gitignore` icinde oldugu icin GitHub'a hic gonderilmez.
-
-## Yeni bir fakulte/kaynak eklemek
-
-`medipol_bot.py` icindeki `SOURCES` listesine `{"name": ..., "url": ...}`
-seklinde yeni bir sozluk eklemek yeterli; sayfa ayni Drupal duyuru
-sablonunu (`.announcements-title` / `.announcements-date-day` /
-`.announcements-date-month`) kullaniyorsa otomatik calisir.
+Add a new `{"name": ..., "url": ...}` entry to the `SOURCES` list in `medipol_bot.py`. It works if the page uses the same announcement template.
