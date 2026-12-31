@@ -1,7 +1,15 @@
 # Medipol Duyuru Botu
 
+A Python bot that checks two Istanbul Medipol University announcement pages
+and sends new posts to Telegram. It runs once a day on GitHub Actions, so no
+computer has to stay on. Built with the help of AI tools.
+
+**Tech:** Python, Requests, BeautifulSoup, Telegram Bot API, GitHub Actions
+
+---
+
 Istanbul Medipol Universitesi genel duyurular sayfasini ve Isletme ve Yonetim
-Bilimleri Fakultesi duyurular sayfasini periyodik kontrol edip yeni bir
+Bilimleri Fakultesi duyurular sayfasini gunde bir kez kontrol edip yeni bir
 duyuru cikinca Telegram'a mesaj gonderir.
 
 Takip edilen kaynaklar:
@@ -39,12 +47,13 @@ Takip edilen kaynaklar:
    gonderilir. `seen.json` dosyasi zaten gorulmus duyurularin listesini
    tutar; silinirse bir sonraki calismada tekrar "ilk calisma" moduna doner.
 
-## Otomatik / periyodik calisma (GitHub Actions)
+## Otomatik calisma (GitHub Actions)
 
 Bot, bilgisayar kapaliyken de calismasi icin GitHub Actions uzerinde
 zamanlanmis olarak calisiyor: https://github.com/babatutmz/medipol-duyuru-bot
 
-- `.github/workflows/duyuru-bot.yml` her 30 dakikada bir (`*/30 * * * *`)
+- `.github/workflows/duyuru-bot.yml` gunde bir kez, 03:17 UTC'de
+  (Turkiye saatiyle 06:17, `17 3 * * *`)
   GitHub'in kendi sunucularinda botu calistirir.
 - Telegram token/chat_id, repodaki **Settings → Secrets and variables →
   Actions** altinda `TELEGRAM_BOT_TOKEN` ve `TELEGRAM_CHAT_ID` secret'lari
@@ -60,8 +69,8 @@ zamanlanmis olarak calisiyor: https://github.com/babatutmz/medipol-duyuru-bot
 
 ### Kontrol araligini degistirme
 
-`.github/workflows/duyuru-bot.yml` icindeki `cron: "*/30 * * * *"` satirini
-degistirip (ornegin her 15 dakika icin `*/15 * * * *`) commit + push et;
+`.github/workflows/duyuru-bot.yml` icindeki `cron: "17 3 * * *"` satirini
+degistirip (ornegin 6 saatte bir icin `17 */6 * * *`) commit + push et;
 degisiklik bir sonraki calismada devreye girer.
 
 Not: GitHub Actions cron zamanlamalari "en erken bu zamanda" calisir, yogun
